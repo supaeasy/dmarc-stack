@@ -13,7 +13,7 @@ Zusammengeführt aus [LukeCallaghan/dmarc-visualizer](https://github.com/LukeCal
 |---|---|---|
 | parsedmarc | `ghcr.io/domainaware/parsedmarc` | 10.2.2 |
 | Elasticsearch | `docker.elastic.co/elasticsearch/elasticsearch` | 8.14.3 (letzte Version, die auf Synology-Kerneln ohne seccomp startet — siehe Troubleshooting) |
-| Grafana OSS | `grafana/grafana` | 12.4.5 |
+| Grafana OSS | `grafana/grafana` | 12.4.17 |
 
 ## Design-Entscheidungen
 
