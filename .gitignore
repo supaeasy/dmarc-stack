@@ -8,6 +8,9 @@ parsedmarc/parsedmarc.ini
 # Laufzeitdaten von Elasticsearch/Grafana (liegen auf dem NAS neben dem Repo)
 data/
 
+# Python-Bytecode
+__pycache__/
+
 # OS-Müll
 .DS_Store
 Thumbs.db

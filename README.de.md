@@ -253,6 +253,8 @@ parsedmarc selbst.
 | Dashboard leer, keine Fehler | Zeitbereich oben rechts vergrößern (Reports liegen in der Vergangenheit). Prüfen: `curl http://localhost:9200/_cat/indices` (per SSH, aus einem Container im dmarc-Netz) — existieren `dmarc_aggregate-YYYY-MM-DD`- bzw. `dmarc_failure-YYYY-MM-DD`-Indizes? |
 | NAS wird träge / OOM während des Imports | `ES_HEAP`/`ES_MEM_LIMIT` senken (bei 4 GB RAM: 1g/2g); `batch_size` senken; `strip_attachment_payloads = True`. |
 | Import bricht ab, Log: `this action would add [2] shards, but this cluster currently has [...] maximum normal shards open` | Shard-Limit erreicht — `cluster.max_shards_per_node` in der Compose-Datei erhöhen (Default hier bereits 4000). |
+| parsedmarc-Container startet ständig neu, Log: `Output destination failures detected` | Elasticsearch hat die Reports abgelehnt (läuft nicht, Platte voll, Shard-Limit). Elasticsearch-Log prüfen und die Ursache beheben. Die betroffenen Mails liegen schon in `Archive`: zurück in die INBOX verschieben, dann werden sie neu eingelesen. |
+| Portainer-Deploy scheitert: `GRAFANA_ADMIN_PASSWORD fehlt` | `GRAFANA_ADMIN_PASSWORD` als Environment-Variable des Stacks in Portainer setzen. |
 | Portainer-Git-Stack: `bind source path does not exist` | `CONFIG_DIR` zeigt auf einen nicht existierenden Pfad, oder Schritt 2 fehlt. Relative Pfade funktionieren in Portainer CE nicht. |
 
 # Credits

@@ -6,7 +6,7 @@
 # CONFIG_DIR (Default: /volume2/docker/dmarc-stack).
 #
 # Voraussetzungen auf dem Host (einmalig, siehe README):
-#   sysctl -w vm.max_map_count=262144   (per DSM-Aufgabenplaner beim Boot)
+#   vm.max_map_count >= 262144 (prüfen, nur falls nötig per DSM-Aufgabenplaner setzen)
 #   Datenordner anlegen und chown'en:
 #     data/elasticsearch -> uid 1000:0   data/grafana -> uid 472:0
 
@@ -26,8 +26,12 @@ services:
       - discovery.type=single-node
       - bootstrap.memory_lock=true
       - xpack.security.enabled=false
-      - xpack.security.enrollment.enabled=false
-      - xpack.license.self_generated.type=basic
+      # Feste Restgrößen statt Prozente: Die Prozent-Schwellen beziehen sich
+      # auf das ganze NAS-Volume; ab 90/95 % Belegung würde ES sonst keine
+      # neuen Indizes mehr anlegen bzw. alle Indizes schreibsperren.
+      - cluster.routing.allocation.disk.watermark.low=10gb
+      - cluster.routing.allocation.disk.watermark.high=5gb
+      - cluster.routing.allocation.disk.watermark.flood_stage=2gb
       # Tägliche Indizes über mehrere Jahre Historie sprengen sonst das
       # Default-Limit von 1000 Shards pro Node (Import bricht ab).
       - cluster.max_shards_per_node=4000
@@ -59,7 +63,7 @@ services:
     restart: unless-stopped
     # Entrypoint-Wrapper statt direktem parsedmarc-Aufruf: füllt fehlende
     # Pflichtfelder in nicht-standardkonformen Forensic-Reports (z.B. von
-    # dogado/secure-mailgate) — Details siehe parsedmarc/patch_feedback_type.py
+    # Exim/cPanel-basierten Gateways) — Details siehe parsedmarc/patch_feedback_type.py
     entrypoint: ["python", "/patch_feedback_type.py"]
     command: ["-c", "/parsedmarc.ini"]
     volumes:
@@ -78,7 +82,7 @@ services:
       - "${GRAFANA_PORT:-3002}:3000"
     environment:
       GF_SECURITY_ADMIN_USER: "${GRAFANA_ADMIN_USER:-admin}"
-      GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_ADMIN_PASSWORD:-admin}"
+      GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_ADMIN_PASSWORD:?GRAFANA_ADMIN_PASSWORD fehlt - in Portainer als Environment-Variable setzen}"
       GF_SECURITY_DISABLE_GRAVATAR: "true"
       GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: "/var/lib/grafana/dashboards/Grafana-DMARC_Reports.json"
       GF_ANALYTICS_REPORTING_ENABLED: "false"

@@ -1,8 +1,7 @@
 """Workaround für nicht-standardkonforme DMARC-Forensic-Reports.
 
-Manche Mail-Gateways (z.B. Exim/cPanel-basierte wie secure-mailgate.com bei
-dogado) verschicken Forensic-Reports ohne den maschinenlesbaren
-message/feedback-report-Teil — nur mit der Klartext-Zusammenfassung
+Manche Mail-Gateways (z.B. Exim/cPanel-basierte) verschicken Forensic-Reports
+ohne den maschinenlesbaren message/feedback-report-Teil — nur mit der Klartext-Zusammenfassung
 ("A message claiming to be from you has failed ...").
 
 parsedmarc hat für genau dieses Format einen Text-Fallback, der aber nur
